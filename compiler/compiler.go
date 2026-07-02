@@ -377,5 +377,8 @@ func WritePkgCode(pkg *Archive, dceSelection map[*Decl]struct{}, gls linkname.Go
 }
 
 func writeF(w io.Writer, minify bool, format string, args ...any) (n int, err error) {
-	return w.Write(removeWhitespace([]byte(fmt.Sprintf(format, args...)), minify))
+	if !minify {
+		return fmt.Fprintf(w, format, args...)
+	}
+	return w.Write(removeWhitespace([]byte(fmt.Sprintf(format, args...)), true))
 }

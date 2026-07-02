@@ -856,7 +856,7 @@ func removeWhitespace(b []byte, minify bool) []byte {
 		return b
 	}
 
-	var out []byte
+	out := make([]byte, 0, len(b))
 	var previous byte
 	for len(b) > 0 {
 		switch b[0] {
@@ -914,6 +914,18 @@ func rangeCheck(pattern string, constantIndex, array bool) string {
 }
 
 func encodeIdent(name string) string {
+	// Fast path: most Go identifiers are plain ASCII and need no escaping.
+	safe := true
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') {
+			safe = false
+			break
+		}
+	}
+	if safe {
+		return name
+	}
 	// Quick-and-dirty way to make any string safe for use as an identifier in JS.
 	name = url.QueryEscape(name)
 	// We use unicode middle dot as a visual separator in synthetic identifiers.

@@ -117,3 +117,10 @@ func (id *Info) getDeps() []string {
 	sort.Strings(deps)
 	return deps
 }
+
+// forEachDep calls f for each dependency name. Order is not specified.
+func (id *Info) forEachDep(f func(string)) {
+	for dep := range id.deps {
+		f(dep)
+	}
+}

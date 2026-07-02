@@ -10,12 +10,17 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/gopherjs/gopherjs/compiler/astutil"
 	"github.com/gopherjs/gopherjs/compiler/internal/analysis"
 	"github.com/gopherjs/gopherjs/compiler/internal/typeparams"
 	"github.com/gopherjs/gopherjs/compiler/typesutil"
 )
+
+var exprBufPool = sync.Pool{
+	New: func() any { return bytes.NewBuffer(make([]byte, 0, 256)) },
+}
 
 type expression struct {
 	str    string
@@ -1540,7 +1545,9 @@ func (fc *funcContext) formatExprInternal(format string, a []any, parens bool) *
 		}
 	})
 
-	out := bytes.NewBuffer(nil)
+	out := exprBufPool.Get().(*bytes.Buffer)
+	out.Reset()
+	defer exprBufPool.Put(out)
 	vars := make([]string, len(a))
 	hasAssignments := false
 	for i, e := range a {

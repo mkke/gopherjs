@@ -72,7 +72,7 @@ func (s *Selector[D]) AliveDecls() map[D]struct{} {
 
 		// Consider all decls the current one is known to depend on and possible add
 		// them to the live queue.
-		for _, dep := range dce.getDeps() {
+		dce.forEachDep(func(dep string) {
 			if infos, ok := s.byFilter[dep]; ok {
 				delete(s.byFilter, dep)
 				for _, info := range infos {
@@ -87,7 +87,7 @@ func (s *Selector[D]) AliveDecls() map[D]struct{} {
 					}
 				}
 			}
-		}
+		})
 	}
 	return dceSelection
 }
