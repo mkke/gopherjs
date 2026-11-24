@@ -1,0 +1,7 @@
+gopherjs
+debhelper-build-stamp
+files
+gopherjs.substvars
+*.debhelper.log
+modules.list
+.debhelper

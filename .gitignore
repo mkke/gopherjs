@@ -1,4 +1,5 @@
 /node_modules
+/gopherjs
 
 # Folders and files used by AI agents
 .agents/

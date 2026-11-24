@@ -1,0 +1,5 @@
+gopherjs (1.21.0) public; urgency=medium
+
+  * GopherJS compiler in /usr/share/go-1.21/bin, built with golang-1.21
+
+ -- Michael Stürmer <ms@mallorn.de>  Tue, 24 Nov 2026 14:22:48 +0100

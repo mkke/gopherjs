@@ -1,0 +1,61 @@
+#!/usr/bin/make -f
+
+# The compiler is built with the Go release it compiles against, and
+# GOTOOLCHAIN=local keeps the go command from fetching another one.
+export GOROOT      := /usr/share/go-1.21
+export GOTOOLCHAIN := local
+export CGO_ENABLED := 0
+export GOPROXY     := https://proxy.golang.org,direct
+GO := $(GOROOT)/bin/go
+
+# Go's caches are the builder's own when it exports GOCACHE and
+# GOMODCACHE. debhelper sets HOME to a directory under debian/, so Go's
+# defaults would download the whole module graph on every build. The
+# values are captured on the first pass, before dh runs, and re-applied
+# on every nested pass.
+ifeq ($(origin MALLORN_GOCACHE),undefined)
+export MALLORN_GOCACHE := $(shell $(GO) env GOCACHE)
+endif
+ifeq ($(origin MALLORN_GOMODCACHE),undefined)
+export MALLORN_GOMODCACHE := $(shell $(GO) env GOMODCACHE)
+endif
+export GOCACHE    := $(MALLORN_GOCACHE)
+export GOMODCACHE := $(MALLORN_GOMODCACHE)
+
+PKGDIR := debian/gopherjs
+LICDIR := $(PKGDIR)/usr/share/doc/gopherjs/licenses
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(GO) build -trimpath -o gopherjs .
+
+# Every module linked into the binary carries a licence that asks for its
+# notice to ship with the binary, so each one's licence files are copied,
+# and a module without one stops the build. go list prints a module once
+# for each of its linked packages, so a module's files are copied again
+# to the same paths.
+override_dh_auto_install:
+	install -D -m 0755 gopherjs $(PKGDIR)/usr/share/go-1.21/bin/gopherjs
+	install -D -m 0644 $(GOROOT)/LICENSE $(LICDIR)/go/LICENSE
+	$(GO) list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . > debian/modules.list
+	set -e; while read -r mod dir; do \
+	  n=0; \
+	  for f in "$$dir"/LICENSE* "$$dir"/LICENCE* "$$dir"/COPYING* "$$dir"/NOTICE*; do \
+	    [ -f "$$f" ] || continue; \
+	    install -D -m 0644 "$$f" "$(LICDIR)/$$mod/$${f##*/}"; \
+	    n=$$((n + 1)); \
+	  done; \
+	  if [ "$$n" = 0 ]; then echo "$$mod: no licence file in $$dir" >&2; exit 1; fi; \
+	done < debian/modules.list
+
+override_dh_auto_clean:
+	rm -f gopherjs debian/modules.list
+
+# The licence files stay readable as they ship.
+override_dh_compress:
+	dh_compress -X/licenses/
+
+# Go DWARF format is incompatible with dwz on bookworm.
+override_dh_dwz:

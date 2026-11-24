@@ -1,0 +1,21 @@
+Source: gopherjs
+Section: devel
+Priority: optional
+Maintainer: Michael Stürmer <ms@mallorn.de>
+Build-Depends: debhelper-compat (= 13), golang-1.21
+Standards-Version: 4.6.2
+Homepage: https://github.com/mkke/gopherjs
+Vcs-Browser: https://github.com/mkke/gopherjs
+Vcs-Git: https://github.com/mkke/gopherjs.git
+Rules-Requires-Root: no
+
+Package: gopherjs
+Architecture: amd64 arm64
+Depends: golang-1.21, ${misc:Depends}
+Description: GopherJS compiler from Go to JavaScript, mkke fork
+ The mkke fork of the GopherJS compiler, which compiles Go code to
+ JavaScript that runs in a browser. The fork adds compiler optimizations
+ to the upstream release and produces the same output.
+ .
+ The compiler is installed as /usr/share/go-1.21/bin/gopherjs, beside the
+ Go 1.21 distribution it compiles against.

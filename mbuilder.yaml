@@ -1,0 +1,7 @@
+jobs:
+  gopherjs:
+    template: debian
+    number: "1.21.0.{counter}"
+    with:
+      source: gopherjs
+      dput: true
