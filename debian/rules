@@ -25,8 +25,10 @@ export GOMODCACHE := $(MALLORN_GOMODCACHE)
 PKGDIR := debian/gopherjs
 LICDIR := $(PKGDIR)/usr/share/doc/gopherjs/licenses
 
+# Where dh-golang is installed, dh would otherwise pick its build system,
+# which sets up a GOPATH and makes go build run in GOPATH mode.
 %:
-	dh $@
+	dh $@ --buildsystem=none
 
 override_dh_auto_build:
 	$(GO) build -trimpath -o gopherjs .
