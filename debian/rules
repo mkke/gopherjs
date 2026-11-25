@@ -39,7 +39,7 @@ override_dh_auto_build:
 # for each of its linked packages, so a module's files are copied again
 # to the same paths.
 override_dh_auto_install:
-	install -D -m 0755 gopherjs $(PKGDIR)/usr/share/go-1.21/bin/gopherjs
+	install -D -m 0755 gopherjs $(PKGDIR)/usr/bin/gopherjs
 	install -D -m 0644 $(GOROOT)/LICENSE $(LICDIR)/go/LICENSE
 	$(GO) list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . > debian/modules.list
 	set -e; while read -r mod dir; do \

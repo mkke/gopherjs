@@ -17,5 +17,5 @@ Description: GopherJS compiler from Go to JavaScript, mkke fork
  JavaScript that runs in a browser. The fork adds compiler optimizations
  to the upstream release and produces the same output.
  .
- The compiler is installed as /usr/share/go-1.21/bin/gopherjs, beside the
- Go 1.21 distribution it compiles against.
+ The compiler is installed as /usr/bin/gopherjs. It compiles against the
+ Go 1.21 distribution in /usr/share/go-1.21.
