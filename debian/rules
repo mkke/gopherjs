@@ -33,24 +33,9 @@ LICDIR := $(PKGDIR)/usr/share/doc/gopherjs/licenses
 override_dh_auto_build:
 	$(GO) build -trimpath -o gopherjs .
 
-# Every module linked into the binary carries a licence that asks for its
-# notice to ship with the binary, so each one's licence files are copied,
-# and a module without one stops the build. go list prints a module once
-# for each of its linked packages, so a module's files are copied again
-# to the same paths.
 override_dh_auto_install:
 	install -D -m 0755 gopherjs $(PKGDIR)/usr/bin/gopherjs
-	install -D -m 0644 $(GOROOT)/LICENSE $(LICDIR)/go/LICENSE
-	$(GO) list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . > debian/modules.list
-	set -e; while read -r mod dir; do \
-	  n=0; \
-	  for f in "$$dir"/LICENSE* "$$dir"/LICENCE* "$$dir"/COPYING* "$$dir"/NOTICE*; do \
-	    [ -f "$$f" ] || continue; \
-	    install -D -m 0644 "$$f" "$(LICDIR)/$$mod/$${f##*/}"; \
-	    n=$$((n + 1)); \
-	  done; \
-	  if [ "$$n" = 0 ]; then echo "$$mod: no licence file in $$dir" >&2; exit 1; fi; \
-	done < debian/modules.list
+	$(MAKE) -f debian/licenses.mk GO=$(GO) LICDIR=$(LICDIR) MODLIST=debian/modules.list
 
 override_dh_auto_clean:
 	rm -f gopherjs debian/modules.list

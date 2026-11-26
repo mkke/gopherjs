@@ -1,5 +1,8 @@
 /node_modules
 /gopherjs
+/bottleroot/
+/bottleroot.modules
+/gopherjs-*.tar.gz*
 
 # Folders and files used by AI agents
 .agents/

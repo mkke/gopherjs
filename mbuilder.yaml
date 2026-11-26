@@ -5,3 +5,11 @@ jobs:
     with:
       source: gopherjs
       dput: true
+  gopherjs-bottle:
+    number: "1.21.0.{counter}"
+    builder:
+      os: darwin
+      arch: arm64
+    access: [keychain]
+    steps:
+      - run: make -f bottle.mk clean bottle put VERSION=$MBUILDER_VERSION
