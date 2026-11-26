@@ -10,13 +10,15 @@
 # GOROOT is the Go distribution the compiler is built with.
 
 licenses:
-	install -D -m 0644 $(GOROOT)/LICENSE $(LICDIR)/go/LICENSE
+	mkdir -p $(LICDIR)/go
+	install -m 0644 $(GOROOT)/LICENSE $(LICDIR)/go/LICENSE
 	$(GO) list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . > $(MODLIST)
 	set -e; while read -r mod dir; do \
 	  n=0; \
 	  for f in "$$dir"/LICENSE* "$$dir"/LICENCE* "$$dir"/COPYING* "$$dir"/NOTICE*; do \
 	    [ -f "$$f" ] || continue; \
-	    install -D -m 0644 "$$f" "$(LICDIR)/$$mod/$${f##*/}"; \
+	    mkdir -p "$(LICDIR)/$$mod"; \
+	    install -m 0644 "$$f" "$(LICDIR)/$$mod/$${f##*/}"; \
 	    n=$$((n + 1)); \
 	  done; \
 	  if [ "$$n" = 0 ]; then echo "$$mod: no licence file in $$dir" >&2; exit 1; fi; \
