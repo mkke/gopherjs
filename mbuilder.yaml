@@ -1,12 +1,12 @@
 jobs:
   gopherjs:
     template: debian
-    number: "1.21.0.{counter}"
+    number: "1.21.1.{counter}"
     with:
       source: gopherjs
       dput: true
   gopherjs-bottle:
-    number: "1.21.0.{counter}"
+    number: "1.21.1.{counter}"
     builder:
       os: darwin
       arch: arm64
